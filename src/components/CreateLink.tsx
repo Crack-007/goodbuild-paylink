@@ -1,10 +1,25 @@
 import { useMemo, useState } from 'react'
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
-import { parseUnits } from 'viem'
+import { keccak256, parseUnits, stringToHex } from 'viem'
 import { G_DECIMALS, PAYLINK_ADDRESS } from '../config'
 import { paylinkAbi } from '../abi'
 
-const CELoscanTx = (hash: string) => `https://celoscan.io/tx/${hash}`
+const MEMO_MAX_BYTES = 140 // PayLinkRegistry.MEMO_MAX
+
+const truncateBytes = (s: string, max: number) => {
+  let out = s
+  while (new TextEncoder().encode(out).length > max) out = out.slice(0, -1)
+  return out
+}
+
+function friendlyError(message: string): string {
+  if (message.includes('LinkExists')) return 'This exact link is already recorded on-chain ✓'
+  if (message.includes('MemoTooLong')) return 'Memo is too long (max 140 characters).'
+  if (message.includes('ZeroAmount')) return 'Amount must be greater than zero.'
+  if (message.includes('BadRecipient')) return 'Recipient address looks wrong.'
+  if (/reject|denied/i.test(message)) return 'Transaction cancelled in wallet.'
+  return message.split('\n')[0]
+}
 
 export default function CreateLink() {
   const [recipient, setRecipient] = useState('')
@@ -14,14 +29,17 @@ export default function CreateLink() {
   const [copied, setCopied] = useState(false)
 
   const { address: connected } = useAccount()
-  const { writeContract, data: txHash, isPending, error } = useWriteContract()
+  const { writeContract, data: txHash, isPending, isSuccess, error, reset } =
+    useWriteContract()
   const { data: receipt } = useWaitForTransactionReceipt({ hash: txHash })
 
   const isValid =
     /^0x[a-fA-F0-9]{40}$/.test(recipient) && Number(amount) > 0
 
+  // Deterministic link id: keccak256 of the share URL.
+  // Same URL → same id → the registry rejects duplicates (LinkExists).
   const linkId = useMemo(
-    () => Math.random().toString(36).slice(2, 10),
+    () => (link ? keccak256(stringToHex(link)) : undefined),
     [link]
   )
 
@@ -32,6 +50,7 @@ export default function CreateLink() {
     if (memo.trim()) url.searchParams.set('memo', memo.trim())
     setLink(url.toString())
     setCopied(false)
+    reset()
   }
 
   const copy = async () => {
@@ -44,14 +63,21 @@ export default function CreateLink() {
   }
 
   const publishOnChain = () => {
-    if (!PAYLINK_ADDRESS || !isValid) return
+    if (!PAYLINK_ADDRESS || PAYLINK_ADDRESS === 'none' || !isValid || !linkId) return
     writeContract({
       address: PAYLINK_ADDRESS,
       abi: paylinkAbi,
       functionName: 'createLink',
-      args: [recipient as `0x${string}`, parseUnits(amount, G_DECIMALS), memo.trim(), linkId],
+      args: [
+        recipient as `0x${string}`,
+        parseUnits(amount, G_DECIMALS),
+        truncateBytes(memo.trim(), MEMO_MAX_BYTES),
+        linkId,
+      ],
     })
   }
+
+  const onChainEnabled = PAYLINK_ADDRESS && PAYLINK_ADDRESS !== 'none'
 
   return (
     <section>
@@ -81,6 +107,7 @@ export default function CreateLink() {
       <label>Memo (optional)</label>
       <input
         placeholder="Market stall #4"
+        maxLength={140}
         value={memo}
         onChange={(e) => setMemo(e.target.value)}
       />
@@ -98,7 +125,7 @@ export default function CreateLink() {
         </div>
       )}
 
-      {link && PAYLINK_ADDRESS && (
+      {link && onChainEnabled && (
         <div className="onchain">
           <button
             className="ghost"
@@ -111,11 +138,20 @@ export default function CreateLink() {
                 ? 'Confirm in your wallet…'
                 : 'Also record this link on-chain (optional)'}
           </button>
-          {error && <p className="muted">⚠️ {error.message}</p>}
+          <p className="muted" style={{ fontSize: '0.8rem' }}>
+            Records the link in the PayLinkRegistry contract on Celo — a public,
+            tamper-proof receipt. It moves no funds.
+          </p>
+          {error && <p className="muted">⚠️ {friendlyError(error.message)}</p>}
           {txHash && (
             <p className="muted">
-              tx: <a href={CELoscanTx(txHash)} target="_blank" rel="noreferrer">view on Celoscan</a>
-              {receipt?.status === 'success' && ' — ✅ recorded on-chain'}
+              tx:{' '}
+              <a href={`https://celoscan.io/tx/${txHash}`} target="_blank" rel="noreferrer">
+                view on Celoscan
+              </a>
+              {isSuccess && (receipt ? receipt.status === 'success' : true)
+                ? ' — ✅ recorded on-chain'
+                : ' — confirming…'}
             </p>
           )}
         </div>

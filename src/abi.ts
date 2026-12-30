@@ -33,7 +33,8 @@ export const erc20Abi = [
   },
 ] as const
 
-// PayLink registry contract: records payment links on-chain (optional feature).
+// PayLinkRegistry (deployed on Celo mainnet, Sourcify-verified):
+// 0xa2F6d7Ab4770b6A193FC4188cFf398312320e906
 export const paylinkAbi = [
   {
     type: 'function',
@@ -43,9 +44,23 @@ export const paylinkAbi = [
       { name: 'recipient', type: 'address' },
       { name: 'amount', type: 'uint256' },
       { name: 'memo', type: 'string' },
-      { name: 'linkId', type: 'string' },
+      { name: 'linkId', type: 'bytes32' },
     ],
     outputs: [],
+  },
+  {
+    type: 'function',
+    name: 'hasLink',
+    stateMutability: 'view',
+    inputs: [{ name: 'linkId', type: 'bytes32' }],
+    outputs: [{ type: 'bool' }],
+  },
+  {
+    type: 'function',
+    name: 'linkCount',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ type: 'uint256' }],
   },
   {
     type: 'event',
@@ -55,7 +70,7 @@ export const paylinkAbi = [
       { name: 'recipient', type: 'address', indexed: true },
       { name: 'amount', type: 'uint256', indexed: false },
       { name: 'memo', type: 'string', indexed: false },
-      { name: 'linkId', type: 'string', indexed: false },
+      { name: 'linkId', type: 'bytes32', indexed: true },
     ],
   },
 ] as const

@@ -7,12 +7,11 @@ import { injected } from 'wagmi/connectors'
 export const G_ADDRESS = (import.meta.env.VITE_G_ADDRESS ??
   '0x62B8B11039FcfE5AB0C56E502b1C372A3D2a9C7A') as `0x${string}`
 
-// Optional: deployed PayLink registry contract on Celo.
-// Set VITE_PAYLINK_ADDRESS to enable "publish on-chain"; empty = feature hidden,
-// the app works fully without it.
-export const PAYLINK_ADDRESS = (import.meta.env.VITE_PAYLINK_ADDRESS ?? '') as
-  | `0x${string}`
-  | ''
+// PayLinkRegistry contract deployed on Celo Mainnet (verified on Sourcify):
+// https://celoscan.io/address/0xa2F6d7Ab4770b6A193FC4188cFf398312320e906
+// Set VITE_PAYLINK_ADDRESS to override; set it to 'none' to hide the on-chain feature.
+export const PAYLINK_ADDRESS = (import.meta.env.VITE_PAYLINK_ADDRESS ??
+  '0xa2F6d7Ab4770b6A193FC4188cFf398312320e906') as `0x${string}` | 'none'
 export const CELO_RPC = 'https://forno.celo.org'
 export const G_DECIMALS = 18
 

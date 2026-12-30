@@ -4,10 +4,18 @@ A pay-by-link checkout for market sellers and tippers, settled in **GoodDollar (
 on **Celo Mainnet**. A seller generates a link (`?to=0x…&amount=10&memo=…`); a payer
 opens it, connects a Celo wallet, and sends real G$ in one tap.
 
+## Live links
+- **App (this repo, GitHub Pages):** https://crack-007.github.io/goodbuild-paylink/
+- **Published on GoodBuild:** https://g-link-pay.goodbuildit.xyz
+- **PayLinkRegistry contract (Celo mainnet, Sourcify-verified):**
+  [`0xa2F6d7Ab4770b6A193FC4188cFf398312320e906`](https://celoscan.io/address/0xa2F6d7Ab4770b6A193FC4188cFf398312320e906)
+  — `createLink(recipient, amount, memo, linkId)` emits `LinkCreated`; the app's
+  "record this link on-chain" button writes to it (moves no funds).
+
 ## Why this fits the rules
 - **Track:** G$ Payments (merchant checkout / pay-by-link). ✅
-- **Deployed on Celo, signed from your wallet:** frontend calls Celo Mainnet; optional
-  `PayLink.sol` deploys on-chain. ✅
+- **Deployed on Celo, signed from your wallet:** `PayLinkRegistry` deployed on Celo
+  mainnet from the builder's own GoodBuild wallet; the frontend calls Celo Mainnet. ✅
 - **Uses G$ somewhere real:** real ERC-20 `transfer` of G$ (`0x62B8B11039FcfE5AB0C56E502b1C372A3D2a9C7A`,
   18 decimals, Celo chainId 42220). ✅
 - **Open source / new work after 18 Nov 2026.** ✅
