@@ -7,10 +7,12 @@ opens it, connects a Celo wallet, and sends real G$ in one tap.
 ## Live links
 - **App (this repo, GitHub Pages):** https://crack-007.github.io/goodbuild-paylink/
 - **Published on GoodBuild:** https://g-link-pay.goodbuildit.xyz
-- **PayLinkRegistry contract (Celo mainnet, Sourcify-verified):**
+- **PayLinkRegistry contract (Celo mainnet):**
   [`0xa2F6d7Ab4770b6A193FC4188cFf398312320e906`](https://celoscan.io/address/0xa2F6d7Ab4770b6A193FC4188cFf398312320e906)
   — `createLink(recipient, amount, memo, linkId)` emits `LinkCreated`; the app's
   "record this link on-chain" button writes to it (moves no funds).
+- **Deploy tx (from the entrant's own GoodBuild wallet):**
+  [`0xf9d2765555b2ec68cd779200349f4b7bbb77070ba14b2908a68869bca17538f0`](https://celoscan.io/tx/0xf9d2765555b2ec68cd779200349f4b7bbb77070ba14b2908a68869bca17538f0)
 
 ## Why this fits the rules
 - **Track:** G$ Payments (merchant checkout / pay-by-link). ✅

@@ -36,6 +36,14 @@ export default function App() {
         >
           0x62B8…C7A
         </a>{' '}
+        · links registry{' '}
+        <a
+          href="https://celoscan.io/address/0xa2F6d7Ab4770b6A193FC4188cFf398312320e906"
+          target="_blank"
+          rel="noreferrer"
+        >
+          0xa2F6…E906
+        </a>{' '}
         · chainId 42220
       </footer>
     </div>

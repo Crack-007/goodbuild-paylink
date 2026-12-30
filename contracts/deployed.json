@@ -1,0 +1,20 @@
+{
+  "address": "0xa2F6d7Ab4770b6A193FC4188cFf398312320e906",
+  "txHash": "0xf9d2765555b2ec68cd779200349f4b7bbb77070ba14b2908a68869bca17538f0",
+  "creator": "0x18AfE6228aA9aa5CFF4ce52116282336892Ca75B",
+  "deployedAt": "2026-12-28",
+  "chainId": 42220,
+  "deployedVia": "GoodBuild builder (Sign & Deploy from the entrant's own GoodBuild wallet)",
+  "name": "PayLinkRegistry",
+  "interface": {
+    "createLink": "createLink(address recipient, uint256 amount, string memo, bytes32 linkId) — selector 0xb1ad8382, verified by eth_call simulation",
+    "hasLink": "hasLink(bytes32 linkId) → bool — selector 0xbb551cf8",
+    "linkCount": "linkCount() → uint256 — selector 0xa5e598fc",
+    "getLinks": "paginated listing — selector 0x41d41daf",
+    "memoCap": "140 bytes",
+    "event": "LinkCreated(address indexed creator, address indexed recipient, uint256 amount, string memo, bytes32 indexed linkId)"
+  },
+  "notes": "G$-aware registry; G$ token hardcoded 0x62B8B11039FcfE5AB0C56E502b1C372A3D2a9C7A; ERC-2771 trusted forwarder 0x3b13ccd124366de0320ed336c402c0ead5e145ed; mainnet-only (chainid 42220 check). Source available in the GoodBuild builder's Contract tab; Celoscan verification pending.",
+  "explorer": "https://celoscan.io/address/0xa2F6d7Ab4770b6A193FC4188cFf398312320e906",
+  "publishedApp": "https://g-link-pay.goodbuildit.xyz"
+}
